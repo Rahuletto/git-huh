@@ -15,7 +15,11 @@
     "android": "expo run:android",
     "ios": "expo run:ios",
     "typecheck": "tsc --noEmit && tsc -p tsconfig.test.json --noEmit",
-    "lint": "expo lint",
+    "lint": "oxlint",
+    "lint:fix": "oxlint --fix",
+    "lint:expo": "expo lint",
+    "format": "oxfmt",
+    "format:check": "oxfmt --check",
     "test": "tsc -p tsconfig.test.json && cd .test-build && node --test",
     "gen:host": "cd proto && buf generate"
   },
@@ -58,6 +62,8 @@
     "@types/react": "~19.2.2",
     "eslint": "^9.39.5",
     "eslint-config-expo": "~57.0.2",
+    "oxfmt": "^0.81.0",
+    "oxlint": "^1.96.0",
     "typescript": "~6.0.3"
   },
   "overrides": {

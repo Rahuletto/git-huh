@@ -151,6 +151,19 @@ npm run lint
 npm test
 ```
 
+Linting and formatting use oxlint and oxfmt, configured in `.oxlintrc.json`
+and `.oxfmtrc.json`:
+
+```bash
+npm run lint:fix      # apply oxlint's safe fixes
+npm run format        # format the files you changed
+npm run format:check  # check formatting
+```
+
+`npm run lint:expo` keeps the previous Expo/eslint check available while both
+toolchains are present. Format only files you have already changed — a
+repository-wide `npm run format` would produce unrelated diffs.
+
 ## How it is put together
 
 React Native 0.86 on Expo SDK 57, TypeScript throughout, Zod at every

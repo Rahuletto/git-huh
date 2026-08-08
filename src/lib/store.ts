@@ -1,5 +1,5 @@
-import { Directory, File, Paths } from 'expo-file-system';
-import { Platform } from 'react-native';
+import { Directory, File, Paths } from "expo-file-system";
+import { Platform } from "react-native";
 
 /**
  * A small JSON box on disk, for everything the app wants to still have when
@@ -19,11 +19,11 @@ export interface Saved<T> {
   at: number;
 }
 
-const web = Platform.OS === 'web';
+const web = Platform.OS === "web";
 const memory = new Map<string, string>();
 
 function folder(): Directory {
-  const dir = new Directory(Paths.document, 'githuh-store');
+  const dir = new Directory(Paths.document, "githuh-store");
   if (!dir.exists) dir.create({ idempotent: true, intermediates: true });
   return dir;
 }
@@ -39,7 +39,7 @@ export async function readSaved<T>(key: string): Promise<Saved<T> | null> {
     const raw = web ? memory.get(key) : await readFile(key);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as Partial<Saved<T>>;
-    if (parsed == null || typeof parsed.at !== 'number' || !('value' in parsed)) {
+    if (parsed == null || typeof parsed.at !== "number" || !("value" in parsed)) {
       return null;
     }
     return parsed as Saved<T>;
@@ -85,7 +85,7 @@ export async function removeSaved(key: string): Promise<void> {
 /** Everything under a prefix — used when an account is removed. */
 export async function removeSavedPrefix(prefix: string): Promise<void> {
   if (web) {
-    for (const key of [...memory.keys()]) {
+    for (const key of memory.keys()) {
       if (key.startsWith(prefix)) memory.delete(key);
     }
     return;
@@ -116,7 +116,7 @@ export function keyOf(text: string): string {
 /** Short age for a saved answer, in the app's own voice: `4m`, `3h`, `2d`. */
 export function savedAge(at: number, now: number = Date.now()): string {
   const minutes = Math.max(0, Math.round((now - at) / 60_000));
-  if (minutes < 1) return 'just now';
+  if (minutes < 1) return "just now";
   if (minutes < 60) return `${minutes}m ago`;
   const hours = Math.round(minutes / 60);
   if (hours < 48) return `${hours}h ago`;
