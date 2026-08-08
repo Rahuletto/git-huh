@@ -1,11 +1,11 @@
-import { brightCycle } from '../theme/palette';
+import { brightCycle } from "../theme/palette";
 import type {
   Contributions,
   ContributionStats,
   ContributionWeek,
   RepoNode,
   YearStats,
-} from './github';
+} from "./github";
 
 export type Level = 0 | 1 | 2 | 3 | 4;
 
@@ -114,16 +114,16 @@ export interface GitHubModel {
 }
 
 /** `~jai`, or `~jai + ~work` for several accounts shown as one. */
-export function handleOf(model: Pick<GitHubModel, 'login' | 'accounts'>): string {
+export function handleOf(model: Pick<GitHubModel, "login" | "accounts">): string {
   const logins = model.accounts && model.accounts.length > 1 ? model.accounts : [model.login];
-  return logins.map((login) => `~${login.toLowerCase()}`).join(' + ');
+  return logins.map((login) => `~${login.toLowerCase()}`).join(" + ");
 }
 
 /** Local calendar date as YYYY-MM-DD, matching GitHub's day strings. */
 export function toISODate(date: Date): string {
   const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, '0');
-  const day = String(date.getDate()).padStart(2, '0');
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
   return `${year}-${month}-${day}`;
 }
 
@@ -154,16 +154,16 @@ function normalizeLanguage(
 }
 
 function toRepoSummary(node: RepoNode): RepoSummary {
-  const owner = node.nameWithOwner.split('/')[0] ?? node.nameWithOwner;
+  const owner = node.nameWithOwner.split("/")[0] ?? node.nameWithOwner;
   return {
     name: node.name,
     nameWithOwner: node.nameWithOwner,
     owner,
-    description: node.description ?? '',
+    description: node.description ?? "",
     stars: node.stargazerCount,
     forks: node.forkCount,
     isPrivate: node.isPrivate,
-    pushedAt: node.pushedAt ?? '',
+    pushedAt: node.pushedAt ?? "",
     language: normalizeLanguage(node.primaryLanguage),
     url: node.url,
   };
@@ -175,9 +175,7 @@ function toTopRepos(byRepo: { nameWithOwner: string; count: number }[]): TopRepo
   const top = sorted.slice(0, 4);
   const rest = sorted.slice(4);
   const othersCount = rest.reduce((sum, repo) => sum + repo.count, 0);
-  return othersCount > 0
-    ? [...top, { nameWithOwner: 'others', count: othersCount }]
-    : top;
+  return othersCount > 0 ? [...top, { nameWithOwner: "others", count: othersCount }] : top;
 }
 
 /** Byte totals per language across every repo, sorted desc. */
@@ -204,15 +202,16 @@ function toLanguages(repos: RepoNode[]): LanguageShare[] {
 
 /** Monthly shape + before/after-today split for one contribution year. */
 function toYearSummary(year: YearStats, now: Date): YearSummary {
-  const cutoff = `${String(now.getMonth() + 1).padStart(2, '0')}-${String(
-    now.getDate(),
-  ).padStart(2, '0')}`;
-  const months = new Array(12).fill(0) as number[];
+  const cutoff = `${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(
+    2,
+    "0",
+  )}`;
+  const months = Array.from({ length: 12 }, () => 0);
   let beforeToday = 0;
   let afterToday = 0;
 
   for (const day of year.weeks.flatMap((week) => week.contributionDays)) {
-    const [, month, dayOfMonth] = day.date.split('-');
+    const [, month, dayOfMonth] = day.date.split("-");
     months[Number(month) - 1] += day.contributionCount;
     const monthDay = `${month}-${dayOfMonth}`;
     if (monthDay <= cutoff) beforeToday += day.contributionCount;
@@ -255,14 +254,13 @@ function weekMonths(weeks: ContributionWeek[]): number[] {
  * ceiling.
  */
 export function sinceYear(
-  contributions: Pick<Contributions, 'years' | 'createdAt'>,
+  contributions: Pick<Contributions, "years" | "createdAt">,
   now: Date = new Date(),
 ): number {
   const thisYear = now.getFullYear();
   const created = new Date(contributions.createdAt).getFullYear();
   const floor = Number.isFinite(created) ? created : thisYear;
-  const earliest =
-    contributions.years.length > 0 ? Math.min(...contributions.years) : floor;
+  const earliest = contributions.years.length > 0 ? Math.min(...contributions.years) : floor;
   return Math.min(Math.max(earliest, floor), thisYear);
 }
 
@@ -300,7 +298,7 @@ export function toGitHubModel(
     login: contributions.login,
     name: contributions.name ?? contributions.login,
     avatarUrl: contributions.avatarUrl,
-    bio: contributions.bio ?? '',
+    bio: contributions.bio ?? "",
     following: stats.following,
     total: contributions.totalContributions,
     todayCount: allDays.find((day) => day.isToday)?.count ?? 0,
@@ -352,7 +350,7 @@ export interface Insights {
   consistency: number;
 }
 
-const WEEKDAYS = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
+const WEEKDAYS = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
 
 /** Four screens read the same model's insights; each model is read once. */
 const insightsOf = new WeakMap<GitHubModel, Insights>();
@@ -390,7 +388,7 @@ function computeInsights(model: GitHubModel): Insights {
   let runStart = 0;
   let bestDay = 0;
   let activeDays = 0;
-  const weekdayTotalsArr = new Array(WEEKDAYS.length).fill(0);
+  const weekdayTotalsArr = Array.from({ length: WEEKDAYS.length }, () => 0);
 
   days.forEach((day, index) => {
     if (day.count > 0) {
@@ -411,7 +409,7 @@ function computeInsights(model: GitHubModel): Insights {
   });
 
   const peakWeekday = weekdayTotalsArr.indexOf(Math.max(...weekdayTotalsArr));
-  const busiestWeekday = WEEKDAYS[peakWeekday] ?? 'monday';
+  const busiestWeekday = WEEKDAYS[peakWeekday] ?? "monday";
 
   let peakWeekIndex = 0;
   let peakWeekTotal = -1;
@@ -427,8 +425,7 @@ function computeInsights(model: GitHubModel): Insights {
     days.slice(Math.max(0, from), Math.max(0, to)).reduce((total, day) => total + day.count, 0);
   const thisWeek = sum(days.length - 7, days.length);
   const lastWeek = sum(days.length - 14, days.length - 7);
-  const velocity =
-    lastWeek > 0 ? ((thisWeek - lastWeek) / lastWeek) * 100 : thisWeek > 0 ? 100 : 0;
+  const velocity = lastWeek > 0 ? ((thisWeek - lastWeek) / lastWeek) * 100 : thisWeek > 0 ? 100 : 0;
 
   const yesterdayCount = todayIndex > 0 ? days[todayIndex - 1].count : 0;
 
@@ -441,7 +438,8 @@ function computeInsights(model: GitHubModel): Insights {
     },
     bestDay,
     activeDays,
-    avgPerDay: days.length > 0 ? days.reduce((total, day) => total + day.count, 0) / days.length : 0,
+    avgPerDay:
+      days.length > 0 ? days.reduce((total, day) => total + day.count, 0) / days.length : 0,
     busiestWeekday,
     peakWeekday,
     peakWeekIndex,

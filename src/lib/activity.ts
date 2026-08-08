@@ -1,9 +1,14 @@
-import { z } from 'zod';
+import { z } from "zod";
 
-import { toISODate } from './contributions';
-import { executeQuery } from './github';
-import { PULL_SUMMARY_FIELDS, pullSummarySchema, toPullSummary, type PullSummary } from './pullRequest';
-import type { CommitLine } from './messageCache';
+import { toISODate } from "./contributions";
+import { executeQuery } from "./github";
+import {
+  PULL_SUMMARY_FIELDS,
+  pullSummarySchema,
+  toPullSummary,
+  type PullSummary,
+} from "./pullRequest";
+import type { CommitLine } from "./messageCache";
 
 /**
  * The second tier of GitHub data: the things you only get by opening an
@@ -30,18 +35,14 @@ const commitSchema = z.object({
   additions: z.number().int().nonnegative(),
   deletions: z.number().int().nonnegative(),
   messageHeadline: z.string(),
-  author: z
-    .object({ user: z.object({ login: z.string() }).nullable() })
-    .nullable(),
+  author: z.object({ user: z.object({ login: z.string() }).nullable() }).nullable(),
 });
 
 const historySchema = z.object({
   nameWithOwner: z.string(),
   defaultBranchRef: z
     .object({
-      target: z
-        .object({ history: z.object({ nodes: z.array(commitSchema) }) })
-        .nullable(),
+      target: z.object({ history: z.object({ nodes: z.array(commitSchema) }) }).nullable(),
     })
     .nullable(),
 });
@@ -52,9 +53,7 @@ const pullSchema = pullSummarySchema.extend({
   comments: z.object({ totalCount: z.number().int().nonnegative() }),
   reviews: z
     .object({
-      nodes: z.array(
-        z.object({ submittedAt: z.string().nullable(), state: z.string() }),
-      ),
+      nodes: z.array(z.object({ submittedAt: z.string().nullable(), state: z.string() })),
     })
     .nullable(),
 });
@@ -153,12 +152,7 @@ export async function fetchActivity(
   login: string,
   signal?: AbortSignal,
 ): Promise<Activity> {
-  const data = await executeQuery(
-    token,
-    query(login),
-    activitySchema,
-    signal,
-  );
+  const data = await executeQuery(token, query(login), activitySchema, signal);
 
   const commits: CommitSample[] = [];
   for (const repo of data.repos.repositories.nodes) {
@@ -200,7 +194,7 @@ export async function fetchActivity(
 
 /** Commits per local hour, 0–23. */
 export function hourHistogram(commits: CommitSample[]): number[] {
-  const hours = new Array(24).fill(0);
+  const hours = Array.from({ length: 24 }, () => 0);
   for (const commit of commits) hours[commit.hour] += 1;
   return hours;
 }
@@ -254,8 +248,8 @@ export function cycleStats(pulls: PullActivity[]): CycleStats {
   let closed = 0;
 
   for (const pr of pulls) {
-    if (pr.state === 'MERGED') merged += 1;
-    else if (pr.state === 'CLOSED') closed += 1;
+    if (pr.state === "MERGED") merged += 1;
+    else if (pr.state === "CLOSED") closed += 1;
     else open += 1;
 
     const opened = Date.parse(pr.createdAt);
@@ -289,7 +283,7 @@ export interface MonthBar {
   count: number;
 }
 
-const INITIALS = ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'];
+const INITIALS = ["J", "F", "M", "A", "M", "J", "J", "A", "S", "O", "N", "D"];
 
 /**
  * The last `maxMonths` calendar months ending with this one, all at zero.
@@ -305,7 +299,7 @@ export function monthWindow(maxMonths = 12, now: Date = new Date()): MonthBar[] 
   for (let index = last - (maxMonths - 1); index <= last; index++) {
     const month = ((index % 12) + 12) % 12;
     out.push({
-      key: `${Math.floor(index / 12)}-${String(month + 1).padStart(2, '0')}`,
+      key: `${Math.floor(index / 12)}-${String(month + 1).padStart(2, "0")}`,
       initial: INITIALS[month],
       count: 0,
     });
@@ -354,16 +348,11 @@ export function repoMonths(
  * the hour, every repo touched today ties and the deck falls back to
  * whatever order GitHub happened to return.
  */
-export function lastCommitAt(
-  commits: CommitSample[],
-  repo: string,
-): number | null {
+export function lastCommitAt(commits: CommitSample[], repo: string): number | null {
   let latest: number | null = null;
   for (const commit of commits) {
     if (commit.repo !== repo) continue;
-    const at = Date.parse(
-      `${commit.date}T${String(commit.hour).padStart(2, '0')}:00:00`,
-    );
+    const at = Date.parse(`${commit.date}T${String(commit.hour).padStart(2, "0")}:00:00`);
     if (Number.isNaN(at)) continue;
     if (latest === null || at > latest) latest = at;
   }
@@ -381,10 +370,7 @@ export function isMergeSubject(message: string): boolean {
  * whatever happened to land this week. Merge commits are dropped — they are
  * GitHub's words, not yours.
  */
-export function spreadMessages(
-  commits: CommitSample[],
-  count: number,
-): CommitLine[] {
+export function spreadMessages(commits: CommitSample[], count: number): CommitLine[] {
   const seen = new Set<string>();
   const pool: CommitLine[] = [];
   for (const commit of commits) {

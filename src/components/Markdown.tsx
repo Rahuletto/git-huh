@@ -1,10 +1,10 @@
-import { Fragment, useMemo, useState } from 'react';
-import { Linking, StyleSheet, Text, View } from 'react-native';
+import { Fragment, useMemo, useState } from "react";
+import { Linking, StyleSheet, Text, View } from "react-native";
 
-import { routeForUrl, useNav } from '../lib/nav';
-import { Body, Data, Serif } from './Type';
-import { Squiggle } from './Squiggle';
-import { colors, fonts, radii, themed } from '../theme';
+import { routeForUrl, useNav } from "../lib/nav";
+import { Body, Data, Serif } from "./Type";
+import { Squiggle } from "./Squiggle";
+import { colors, fonts, radii, themed } from "../theme";
 
 /**
  * Just enough Markdown to read a pull request.
@@ -19,13 +19,13 @@ import { colors, fonts, radii, themed } from '../theme';
  */
 
 type Block =
-  | { kind: 'heading'; level: number; text: string }
-  | { kind: 'paragraph'; text: string }
-  | { kind: 'bullet'; text: string; checked: boolean | null }
-  | { kind: 'ordered'; text: string; index: number }
-  | { kind: 'quote'; text: string }
-  | { kind: 'code'; text: string; language: string }
-  | { kind: 'rule' };
+  | { kind: "heading"; level: number; text: string }
+  | { kind: "paragraph"; text: string }
+  | { kind: "bullet"; text: string; checked: boolean | null }
+  | { kind: "ordered"; text: string; index: number }
+  | { kind: "quote"; text: string }
+  | { kind: "code"; text: string; language: string }
+  | { kind: "rule" };
 
 export function Markdown({
   source,
@@ -55,12 +55,10 @@ export function Markdown({
 
 function render(block: Block, width: number) {
   switch (block.kind) {
-    case 'heading':
+    case "heading":
       return (
         <View style={styles.headingBlock}>
-          <Serif
-            style={[styles.heading, block.level > 2 && styles.headingSmall]}
-          >
+          <Serif style={[styles.heading, block.level > 2 && styles.headingSmall]}>
             {strip(block.text)}
           </Serif>
           <Squiggle
@@ -71,39 +69,31 @@ function render(block: Block, width: number) {
           />
         </View>
       );
-    case 'rule':
+    case "rule":
       return (
-        <Squiggle
-          amplitude={3}
-          length={width}
-          opacity={0.35}
-          style={styles.rule}
-          wavelength={16}
-        />
+        <Squiggle amplitude={3} length={width} opacity={0.35} style={styles.rule} wavelength={16} />
       );
-    case 'code':
+    case "code":
       return (
         <View style={styles.code}>
-          {block.language ? (
-            <Data style={styles.codeLang}>{block.language}</Data>
-          ) : null}
+          {block.language ? <Data style={styles.codeLang}>{block.language}</Data> : null}
           <Data style={styles.codeText}>{block.text}</Data>
         </View>
       );
-    case 'quote':
+    case "quote":
       return <Quote text={block.text} />;
-    case 'bullet':
+    case "bullet":
       return (
         <View style={styles.listRow}>
           <Data style={styles.bullet}>
-            {block.checked === null ? '—' : block.checked ? '×' : '○'}
+            {block.checked === null ? "—" : block.checked ? "×" : "○"}
           </Data>
           <Body style={styles.listText}>
             <Inline text={block.text} />
           </Body>
         </View>
       );
-    case 'ordered':
+    case "ordered":
       return (
         <View style={styles.listRow}>
           <Data style={styles.bullet}>{block.index}.</Data>
@@ -131,19 +121,11 @@ function Quote({ text }: { text: string }) {
 
   return (
     <View style={styles.quote}>
-      <Squiggle
-        amplitude={2}
-        length={height}
-        opacity={0.5}
-        vertical
-        wavelength={10}
-      />
+      <Squiggle amplitude={2} length={height} opacity={0.5} vertical wavelength={10} />
       <Body
         onLayout={(event) => {
           const measured = Math.max(16, event.nativeEvent.layout.height);
-          setHeight((current) =>
-            Math.abs(current - measured) < 1 ? current : measured,
-          );
+          setHeight((current) => (Math.abs(current - measured) < 1 ? current : measured));
         }}
         style={styles.quoteText}
       >
@@ -169,11 +151,7 @@ function Inline({ text }: { text: string }) {
       {parts.map((part, index) => {
         if (part.href) {
           return (
-            <Text
-              key={index}
-              onPress={() => follow(part.href as string)}
-              style={styles.link}
-            >
+            <Text key={index} onPress={() => follow(part.href as string)} style={styles.link}>
               {part.text}
             </Text>
           );
@@ -215,14 +193,14 @@ function inline(text: string): Span[] {
     if (at > cursor) spans.push({ text: text.slice(cursor, at) });
     const token = match[0];
 
-    if (token.startsWith('`')) {
+    if (token.startsWith("`")) {
       spans.push({ text: token.slice(1, -1), code: true });
-    } else if (token.startsWith('**') || token.startsWith('__')) {
+    } else if (token.startsWith("**") || token.startsWith("__")) {
       spans.push({ text: token.slice(2, -2), bold: true });
-    } else if (token.startsWith('*')) {
+    } else if (token.startsWith("*")) {
       spans.push({ text: token.slice(1, -1), italic: true });
-    } else if (token.startsWith('[')) {
-      const split = token.indexOf('](');
+    } else if (token.startsWith("[")) {
+      const split = token.indexOf("](");
       spans.push({
         text: token.slice(1, split),
         href: token.slice(split + 2, -1),
@@ -239,16 +217,16 @@ function inline(text: string): Span[] {
 
 /** Headings keep their own weight, so inline marks are only noise there. */
 function strip(text: string): string {
-  return text.replace(/[*_`]/g, '').trim();
+  return text.replace(/[*_`]/g, "").trim();
 }
 
 function parse(source: string, limit?: number): Block[] {
   let text = source
-    .replace(/\r/g, '')
+    .replace(/\r/g, "")
     // HTML comments are how bots and templates hide instructions; they are
     // not part of what the author wrote.
-    .replace(/<!--[\s\S]*?-->/g, '')
-    .replace(/<\/?(details|summary|br|p|div|img|picture|source)[^>]*>/gi, '')
+    .replace(/<!--[\s\S]*?-->/g, "")
+    .replace(/<\/?(details|summary|br|p|div|img|picture|source)[^>]*>/gi, "")
     .trim();
 
   if (limit && text.length > limit) {
@@ -256,13 +234,13 @@ function parse(source: string, limit?: number): Block[] {
   }
 
   const blocks: Block[] = [];
-  const lines = text.split('\n');
+  const lines = text.split("\n");
   let paragraph: string[] = [];
   let order = 0;
 
   const flush = () => {
     if (paragraph.length === 0) return;
-    blocks.push({ kind: 'paragraph', text: paragraph.join(' ').trim() });
+    blocks.push({ kind: "paragraph", text: paragraph.join(" ").trim() });
     paragraph = [];
   };
 
@@ -275,14 +253,14 @@ function parse(source: string, limit?: number): Block[] {
       flush();
       const body: string[] = [];
       i += 1;
-      while (i < lines.length && !lines[i].trim().startsWith('```')) {
+      while (i < lines.length && !lines[i].trim().startsWith("```")) {
         body.push(lines[i]);
         i += 1;
       }
       blocks.push({
-        kind: 'code',
-        language: fence[1] ?? '',
-        text: body.join('\n').replace(/\s+$/, ''),
+        kind: "code",
+        language: fence[1] ?? "",
+        text: body.join("\n").replace(/\s+$/, ""),
       });
       continue;
     }
@@ -297,7 +275,7 @@ function parse(source: string, limit?: number): Block[] {
     if (heading) {
       flush();
       blocks.push({
-        kind: 'heading',
+        kind: "heading",
         level: heading[1].length,
         text: heading[2],
       });
@@ -306,13 +284,13 @@ function parse(source: string, limit?: number): Block[] {
 
     if (/^(-{3,}|\*{3,}|_{3,})$/.test(trimmed)) {
       flush();
-      blocks.push({ kind: 'rule' });
+      blocks.push({ kind: "rule" });
       continue;
     }
 
-    if (trimmed.startsWith('>')) {
+    if (trimmed.startsWith(">")) {
       flush();
-      blocks.push({ kind: 'quote', text: trimmed.replace(/^>\s?/, '') });
+      blocks.push({ kind: "quote", text: trimmed.replace(/^>\s?/, "") });
       continue;
     }
 
@@ -320,8 +298,8 @@ function parse(source: string, limit?: number): Block[] {
     if (task) {
       flush();
       blocks.push({
-        kind: 'bullet',
-        checked: task[1].toLowerCase() === 'x',
+        kind: "bullet",
+        checked: task[1].toLowerCase() === "x",
         text: task[2],
       });
       continue;
@@ -330,7 +308,7 @@ function parse(source: string, limit?: number): Block[] {
     const bullet = /^[-*+]\s+(.*)$/.exec(trimmed);
     if (bullet) {
       flush();
-      blocks.push({ kind: 'bullet', checked: null, text: bullet[1] });
+      blocks.push({ kind: "bullet", checked: null, text: bullet[1] });
       continue;
     }
 
@@ -338,18 +316,22 @@ function parse(source: string, limit?: number): Block[] {
     if (ordered) {
       flush();
       order += 1;
-      blocks.push({ kind: 'ordered', index: order, text: ordered[2] });
+      blocks.push({ kind: "ordered", index: order, text: ordered[2] });
       continue;
     }
 
     // A table degrades to its rows rather than disappearing.
-    if (/^\|/.test(trimmed)) {
+    if (trimmed.startsWith("|")) {
       if (/^\|[\s|:-]+\|?$/.test(trimmed)) continue;
       flush();
       blocks.push({
-        kind: 'code',
-        language: '',
-        text: trimmed.replace(/^\||\|$/g, '').split('|').map((cell) => cell.trim()).join('  ·  '),
+        kind: "code",
+        language: "",
+        text: trimmed
+          .replace(/^\||\|$/g, "")
+          .split("|")
+          .map((cell) => cell.trim())
+          .join("  ·  "),
       });
       continue;
     }
@@ -365,7 +347,7 @@ const styles = themed(() =>
   StyleSheet.create({
     empty: {
       color: colors.ink40,
-      fontStyle: 'italic',
+      fontStyle: "italic",
     },
     headingBlock: {
       gap: 2,
@@ -406,17 +388,17 @@ const styles = themed(() =>
       lineHeight: 16,
     },
     quote: {
-      flexDirection: 'row',
+      flexDirection: "row",
       gap: 10,
       marginTop: 10,
     },
     quoteText: {
       color: colors.ink40,
       flex: 1,
-      fontStyle: 'italic',
+      fontStyle: "italic",
     },
     listRow: {
-      flexDirection: 'row',
+      flexDirection: "row",
       gap: 8,
       marginTop: 6,
     },
@@ -439,11 +421,11 @@ const styles = themed(() =>
       fontFamily: fonts.monoMedium,
     },
     italic: {
-      fontStyle: 'italic',
+      fontStyle: "italic",
     },
     link: {
       color: colors.ink,
-      textDecorationLine: 'underline',
+      textDecorationLine: "underline",
     },
   }),
 );
